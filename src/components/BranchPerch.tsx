@@ -44,15 +44,15 @@ export const BranchPerch: React.FC<BranchPerchProps> = ({
       aria-label={`${isLeft ? 'Left' : 'Right'} branch with ${branch.birds.length} birds${
         isSelected ? ', selected' : ''
       }${isValidTarget ? ', valid move target' : ''}`}
-      className={`group relative flex w-full cursor-pointer flex-col justify-end pt-6 pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/80 ${
-        isLeft ? 'items-start pl-2 sm:pl-4' : 'items-end pr-2 sm:pr-4'
+      className={`group relative flex min-h-[48px] w-full cursor-pointer touch-manipulation flex-col justify-end pt-3 pb-1 outline-none focus:outline-none sm:pt-5 sm:pb-2 ${
+        isLeft ? 'items-start pl-1 sm:pl-4' : 'items-end pr-1 sm:pr-4'
       }`}
     >
       {/* Hint indicator label */}
       {(isHintSource || isHintTarget) && (
         <span
-          className={`pointer-events-none absolute top-0 z-20 rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-wide shadow-md ${
-            isLeft ? 'left-4' : 'right-4'
+          className={`pointer-events-none absolute top-0 z-20 rounded-md px-2 py-0.5 text-[10px] font-semibold tracking-wide shadow-md sm:text-[11px] ${
+            isLeft ? 'left-2 sm:left-4' : 'right-2 sm:right-4'
           } ${
             isHintSource
               ? 'bg-amber-400 text-slate-950'
@@ -85,10 +85,10 @@ export const BranchPerch: React.FC<BranchPerchProps> = ({
 
       {/* Perched Birds Row */}
       <div
-        className={`relative z-10 flex items-end gap-0.5 sm:gap-1 ${
-          isLeft ? 'flex-row pl-1 sm:pl-3' : 'flex-row pr-1 sm:pr-3'
+        className={`relative z-10 flex items-end gap-[1px] sm:gap-1 ${
+          isLeft ? 'flex-row pl-0.5 sm:pl-3' : 'flex-row pr-0.5 sm:pr-3'
         }`}
-        style={{ minHeight: birdSize + 10 }}
+        style={{ minHeight: birdSize + 6 }}
       >
         {orderedSlots.map((bird, renderIdx) => {
           const logicalIdx = isLeft
@@ -103,7 +103,7 @@ export const BranchPerch: React.FC<BranchPerchProps> = ({
             <div
               key={bird ? bird.id : `empty-${branch.id}-${renderIdx}`}
               className="relative flex items-end justify-center"
-              style={{ width: birdSize * 0.94, height: birdSize }}
+              style={{ width: Math.floor(birdSize * 0.92), height: birdSize }}
             >
               <AnimatePresence mode="popLayout">
                 {bird && (
@@ -146,16 +146,16 @@ export const BranchPerch: React.FC<BranchPerchProps> = ({
 
       {/* Wooden Branch SVG */}
       <div
-        className={`relative -mt-2 h-5 w-full max-w-[330px] transition-transform duration-150 ${
+        className={`relative -mt-1.5 h-4 w-full max-w-[330px] transition-transform duration-150 sm:-mt-2 sm:h-5 ${
           isValidTarget
             ? 'scale-[1.02]'
             : 'group-hover:scale-[1.01]'
         }`}
       >
-        {/* Valid target / Hint glow */}
+        {/* Valid target / Hint / Keyboard focus glow */}
         {(isValidTarget || isHintTarget || isHintSource) && (
           <div
-            className={`pointer-events-none absolute -inset-x-1 -top-2 bottom-0 rounded-full blur-md transition-opacity ${
+            className={`pointer-events-none absolute -inset-x-1 -top-1.5 bottom-0 rounded-full blur-md transition-opacity ${
               isHintSource
                 ? 'bg-amber-400/35'
                 : isHintTarget
@@ -164,6 +164,7 @@ export const BranchPerch: React.FC<BranchPerchProps> = ({
             }`}
           />
         )}
+        <div className="pointer-events-none absolute -inset-x-1 -top-1 bottom-0 rounded-full opacity-0 ring-2 ring-amber-300/70 transition-opacity group-focus-visible:opacity-100" />
 
         <svg
           viewBox="0 0 320 26"

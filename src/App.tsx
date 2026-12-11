@@ -11,7 +11,6 @@ import {
   VolumeX,
 } from 'lucide-react';
 import {
-  BRANCH_CAPACITY,
   BranchState,
   GameState,
   HintSuggestion,
@@ -421,12 +420,34 @@ export default function App() {
     return getAllValidMoves(branches).length === 0;
   }, [branches, celebratingBranchId, gameState]);
 
-  // Responsive bird size based on branch count so everything fits comfortably
-  const maxPerSide = Math.max(leftBranches.length, rightBranches.length);
-  const birdSize = maxPerSide >= 5 ? 54 : maxPerSide === 4 ? 60 : 66;
+  const [viewport, setViewport] = useState<{ w: number; h: number }>(() =>
+    typeof window !== 'undefined'
+      ? { w: window.innerWidth, h: window.innerHeight }
+      : { w: 1280, h: 800 }
+  );
+
+  useEffect(() => {
+    const onResize = () => {
+      setViewport({ w: window.innerWidth, h: window.innerHeight });
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Responsive bird size based on BOTH viewport width/height and branch count
+  const maxPerSide = Math.max(leftBranches.length, rightBranches.length, 3);
+  const isMobile = viewport.w < 640;
+  const centerGap = isMobile ? 16 : viewport.w < 768 ? 56 : 88;
+  const colOuterPad = isMobile ? 12 : 36;
+  const usableColWidth = (Math.min(viewport.w, 1024) - centerGap) / 2 - colOuterPad;
+  const maxWidthBirdSize = Math.floor(usableColWidth / (4 * 0.92 + 0.15));
+  const reservedVertical = isMobile ? 116 : 168;
+  const rowAllowance = (viewport.h - reservedVertical) / maxPerSide;
+  const maxHeightBirdSize = Math.floor(rowAllowance - (isMobile ? 22 : 36));
+  const birdSize = Math.max(34, Math.min(68, maxWidthBirdSize, maxHeightBirdSize));
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden">
+    <div className="relative min-h-dvh w-full overflow-x-hidden">
       <ForestBackdrop />
 
       {gameState === 'TITLE_MENU' ? (
@@ -439,49 +460,52 @@ export default function App() {
           onToggleSound={toggleSound}
         />
       ) : (
-        <div className="relative z-10 flex min-h-screen flex-col justify-between">
-          {/* Clean 3-zone Top Header */}
-          <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 border-b border-white/10 bg-slate-950/35 px-4 py-3 backdrop-blur-md sm:px-8">
+        <div className="relative z-10 flex min-h-dvh flex-col justify-between">
+          {/* Compact 3-zone Top Header (fits cleanly on 320px+ with zero clipping) */}
+          <header className="mx-auto flex h-12 w-full max-w-6xl items-center justify-between gap-2 border-b border-white/10 bg-slate-950/40 px-3 backdrop-blur-md sm:h-14 sm:gap-4 sm:px-8">
             <button
               type="button"
               onClick={() => {
                 clearPendingTimers();
                 setGameState('TITLE_MENU');
               }}
-              className="font-display text-lg font-bold tracking-tight text-white transition-colors hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 whitespace-nowrap shrink-0"
+              className="font-display text-sm font-bold tracking-tight text-white transition-colors hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:text-lg whitespace-nowrap shrink-0"
             >
               Canopy Flock
             </button>
 
-            <div className="flex items-center gap-2 text-xs text-slate-200 sm:gap-3 sm:text-sm tabular-nums">
+            <div className="flex min-w-0 items-center justify-center gap-1.5 truncate text-[11px] text-slate-200 sm:gap-3 sm:text-sm tabular-nums">
               <span className="font-semibold text-amber-200 whitespace-nowrap">
-                Level {levelConfig.levelNumber}
+                <span className="sm:hidden">Lv {levelConfig.levelNumber}</span>
+                <span className="hidden sm:inline">Level {levelConfig.levelNumber}</span>
               </span>
               <span className="hidden text-slate-400 sm:inline" aria-hidden="true">
                 ·
               </span>
-              <span className="hidden text-slate-200 sm:inline whitespace-nowrap">
+              <span className="hidden truncate text-slate-200 md:inline">
                 {levelConfig.title}
               </span>
               <span className="text-slate-400" aria-hidden="true">
                 ·
               </span>
               <span className="whitespace-nowrap">
-                Flocks {clearedCount}/{levelConfig.speciesCount}
+                <span className="sm:hidden">{clearedCount}/{levelConfig.speciesCount}</span>
+                <span className="hidden sm:inline">Flocks {clearedCount}/{levelConfig.speciesCount}</span>
               </span>
               <span className="text-slate-400" aria-hidden="true">
                 ·
               </span>
               <span className="whitespace-nowrap">
-                Moves {moves}
+                <span className="sm:hidden">{moves}m</span>
+                <span className="hidden sm:inline">Moves {moves}</span>
               </span>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center shrink-0">
               <button
                 type="button"
                 onClick={() => setLevelSelectOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:min-h-[38px] sm:px-3 sm:py-1.5 whitespace-nowrap shrink-0"
               >
                 <Layers className="h-3.5 w-3.5" />
                 <span>Levels</span>
@@ -490,11 +514,11 @@ export default function App() {
           </header>
 
           {/* Main Canopy Stage */}
-          <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center py-4 sm:py-6">
+          <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center py-2 sm:py-5">
             <LayoutGroup>
-              <div className="grid grid-cols-2 items-start gap-4 sm:gap-16 md:gap-24">
+              <div className="grid grid-cols-2 items-start gap-4 sm:gap-14 md:gap-22">
                 {/* Left Side Branches */}
-                <div className="flex flex-col gap-2 sm:gap-3">
+                <div className="flex flex-col gap-1 sm:gap-3">
                   {leftBranches.map((branch) => (
                     <BranchPerch
                       key={branch.id}
@@ -512,7 +536,7 @@ export default function App() {
                 </div>
 
                 {/* Right Side Branches */}
-                <div className="flex flex-col gap-2 sm:gap-3">
+                <div className="flex flex-col gap-1 sm:gap-3">
                   {rightBranches.map((branch) => (
                     <BranchPerch
                       key={branch.id}
@@ -533,21 +557,24 @@ export default function App() {
 
             {/* Deadlock helpful notice */}
             {isDeadlocked && (
-              <div className="mx-auto mt-4 max-w-md rounded-xl border border-amber-400/40 bg-slate-950/85 px-4 py-2.5 text-center text-sm text-amber-100 shadow-lg backdrop-blur">
+              <div className="mx-3 mt-3 max-w-md self-center rounded-xl border border-amber-400/40 bg-slate-950/85 px-4 py-2 text-center text-xs text-amber-100 shadow-lg backdrop-blur sm:mt-4 sm:py-2.5 sm:text-sm">
                 No valid moves remain. Use <strong>Undo</strong>, add a{' '}
                 <strong>+ Branch</strong>, or <strong>Restart</strong>.
               </div>
             )}
           </main>
 
-          {/* Bottom Control Dock */}
-          <footer className="mx-auto mb-4 flex w-fit max-w-[95vw] flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/15 bg-slate-950/65 px-3 py-2 shadow-xl backdrop-blur-md sm:gap-3 sm:px-5 sm:py-2.5">
+          {/* Single-Row Thumb-Zone Bottom Control Dock */}
+          <footer
+            className="mx-auto mb-2 grid w-[calc(100%-16px)] max-w-md grid-cols-6 items-center gap-0.5 rounded-2xl border border-white/15 bg-slate-950/75 px-1.5 py-1 shadow-xl backdrop-blur-md sm:mb-4 sm:flex sm:w-fit sm:max-w-none sm:gap-2 sm:px-4 sm:py-2"
+            style={{ paddingBottom: 'max(0.25rem, env(safe-area-inset-bottom))' }}
+          >
             <button
               type="button"
               onClick={handleUndo}
               disabled={history.length === 0 || Boolean(celebratingBranchId)}
               title="Undo last move (Z)"
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-semibold text-white transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:min-h-[40px] sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs whitespace-nowrap shrink-0"
             >
               <Undo2 className="h-4 w-4 text-amber-300" />
               <span>Undo</span>
@@ -558,7 +585,7 @@ export default function App() {
               onClick={handleHint}
               disabled={Boolean(celebratingBranchId)}
               title="Show suggested move (H)"
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-semibold text-white transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:min-h-[40px] sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs whitespace-nowrap shrink-0"
             >
               <Lightbulb className="h-4 w-4 text-amber-300" />
               <span>Hint</span>
@@ -569,29 +596,32 @@ export default function App() {
               onClick={handleAddBonusBranch}
               disabled={bonusUsed || Boolean(celebratingBranchId)}
               title="Add one extra empty branch"
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-semibold text-white transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:min-h-[40px] sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs whitespace-nowrap shrink-0"
             >
               <Plus className="h-4 w-4 text-emerald-300" />
-              <span>{bonusUsed ? 'Branch Added' : 'Add Branch'}</span>
+              <span>
+                <span className="sm:hidden">{bonusUsed ? 'Added' : 'Branch'}</span>
+                <span className="hidden sm:inline">
+                  {bonusUsed ? 'Branch Added' : 'Add Branch'}
+                </span>
+              </span>
             </button>
 
             <button
               type="button"
               onClick={handleRestart}
               title="Restart stage (R)"
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:min-h-[40px] sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs whitespace-nowrap shrink-0"
             >
               <RotateCcw className="h-4 w-4 text-slate-300" />
               <span>Restart</span>
             </button>
 
-            <div className="h-5 w-px bg-white/15" aria-hidden="true" />
-
             <button
               type="button"
               onClick={toggleLabels}
               title="Toggle species letter labels for color-blind accessibility"
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 whitespace-nowrap shrink-0 ${
+              className={`inline-flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:min-h-[40px] sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs whitespace-nowrap shrink-0 ${
                 progress.showLabels
                   ? 'bg-amber-400/20 text-amber-200'
                   : 'text-slate-300 hover:bg-white/10 hover:text-white'
@@ -599,14 +629,14 @@ export default function App() {
               aria-pressed={progress.showLabels}
             >
               <Tag className="h-4 w-4" />
-              <span className="hidden sm:inline">Labels</span>
+              <span>Labels</span>
             </button>
 
             <button
               type="button"
               onClick={toggleSound}
               title={progress.soundEnabled ? 'Mute sound' : 'Unmute sound'}
-              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[10px] font-semibold text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:min-h-[40px] sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs whitespace-nowrap shrink-0"
               aria-label={progress.soundEnabled ? 'Mute sound' : 'Unmute sound'}
             >
               {progress.soundEnabled ? (
@@ -614,9 +644,7 @@ export default function App() {
               ) : (
                 <VolumeX className="h-4 w-4 text-slate-400" />
               )}
-              <span className="hidden sm:inline">
-                {progress.soundEnabled ? 'Sound' : 'Muted'}
-              </span>
+              <span>{progress.soundEnabled ? 'Sound' : 'Muted'}</span>
             </button>
           </footer>
         </div>

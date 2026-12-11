@@ -33,12 +33,12 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
   onToggleSound,
 }) => {
   return (
-    <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-4 py-10">
+    <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-3 py-6 sm:px-4 sm:py-10">
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-2xl rounded-3xl border border-white/15 bg-slate-950/60 p-6 shadow-2xl backdrop-blur-xl sm:p-10"
+        className="w-full max-w-2xl rounded-3xl border border-white/15 bg-slate-950/60 p-5 shadow-2xl backdrop-blur-xl sm:p-10"
       >
         {/* Top quiet utility bar */}
         <div className="flex items-center justify-between gap-4 text-xs text-slate-300">
@@ -50,7 +50,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
           <button
             type="button"
             onClick={onToggleSound}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-slate-200 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-slate-200 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
             aria-label={soundEnabled ? 'Mute sound' : 'Enable sound'}
           >
             {soundEnabled ? (
@@ -65,22 +65,22 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </div>
 
         {/* Title & Subtitle */}
-        <div className="mt-6 text-center">
+        <div className="mt-4 text-center sm:mt-6">
           <h1
-            className="font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl"
+            className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-5xl"
             style={{ textWrap: 'balance' }}
           >
             Canopy Flock
           </h1>
-          <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-slate-200/90">
+          <p className="mx-auto mt-2.5 max-w-md text-sm leading-relaxed text-slate-200/90 sm:mt-3 sm:text-base">
             Reunite each woodland bird species on its own branch so the flock
             can soar into the twilight sky together.
           </p>
         </div>
 
         {/* Expressive Bird Lineup on a Wooden Perch */}
-        <div className="mt-8 flex flex-col items-center">
-          <div className="flex flex-wrap items-end justify-center gap-1 sm:gap-2">
+        <div className="mt-6 flex flex-col items-center sm:mt-8">
+          <div className="grid grid-cols-4 items-end justify-items-center gap-1 sm:flex sm:flex-wrap sm:justify-center sm:gap-2">
             {SHOWCASE_BIRDS.map((sp, idx) => (
               <motion.div
                 key={sp}
@@ -91,7 +91,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
                 <BirdCharacter
                   species={sp}
                   facing={idx < 4 ? 'right' : 'left'}
-                  size={56}
+                  size={50}
                   blinkOffsetMs={idx * 450}
                 />
               </motion.div>
@@ -107,7 +107,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({
         </div>
 
         {/* Clean 3-rule guide */}
-        <div className="mt-8 grid gap-4 border-t border-white/10 pt-6 text-sm text-slate-200 sm:grid-cols-3">
+        <div className="mt-6 grid gap-3 border-t border-white/10 pt-5 text-sm text-slate-200 sm:mt-8 sm:grid-cols-3 sm:gap-4 sm:pt-6">
           <div>
             <p className="font-semibold text-amber-200">1. Tap a branch</p>
             <p className="mt-1 text-slate-300">
