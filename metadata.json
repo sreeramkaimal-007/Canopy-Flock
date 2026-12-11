@@ -1,0 +1,6 @@
+{
+  "name": "Canopy Flock",
+  "description": "A cozy twilight forest bird-sorting puzzle game featuring expressive plush forest birds.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
